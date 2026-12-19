@@ -3,7 +3,7 @@ import type { SonarrSeries, SonarrCalendarItem, SonarrSystemStatus, SonarrLookup
 const BASE_URL = process.env.SONARR_URL || 'http://sonarr:8989';
 const API_KEY = process.env.SONARR_API_KEY || '';
 
-async function sonarrFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function sonarrFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const url = `${BASE_URL}/api/v3${path}`;
   const res = await fetch(url, {
     ...init,

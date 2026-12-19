@@ -3,7 +3,7 @@ import type { RadarrMovie, RadarrCalendarItem, RadarrSystemStatus, RadarrLookupR
 const BASE_URL = process.env.RADARR_URL || 'http://radarr:7878';
 const API_KEY = process.env.RADARR_API_KEY || '';
 
-async function radarrFetch<T>(path: string, init?: RequestInit): Promise<T> {
+export async function radarrFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const url = `${BASE_URL}/api/v3${path}`;
   const res = await fetch(url, {
     ...init,
