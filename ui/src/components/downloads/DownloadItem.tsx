@@ -61,26 +61,27 @@ export function DownloadItemRow({ item, onPause, onResume, onForceStart, onDelet
             {item.ratio !== null && <span>Ratio: {item.ratio.toFixed(2)}</span>}
           </div>
         </div>
-        <div className="flex shrink-0 gap-1">
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {isWarning ? (
             <>
               {onBlocklist && (
                 <button
                   onClick={() => onBlocklist(item)}
-                  className="rounded p-1.5 text-muted-foreground hover:bg-warning/20 hover:text-warning transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors border-warning/40 text-warning hover:bg-warning/20"
                   title="Blocklist — remove and prevent re-download"
                 >
-                  <Ban className="h-4 w-4" />
+                  <Ban className="h-3.5 w-3.5" />
+                  Blocklist
                 </button>
               )}
               {onBlocklistAndSearch && (
                 <button
                   onClick={() => onBlocklistAndSearch(item)}
-                  className="flex items-center gap-0.5 rounded p-1.5 text-muted-foreground hover:bg-primary/20 hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors border-primary/40 text-primary hover:bg-primary/20"
                   title="Blocklist and search for replacement"
                 >
-                  <Ban className="h-4 w-4" />
-                  <Search className="h-4 w-4" />
+                  <Search className="h-3.5 w-3.5" />
+                  Blocklist + search
                 </button>
               )}
             </>
@@ -89,37 +90,41 @@ export function DownloadItemRow({ item, onPause, onResume, onForceStart, onDelet
               {canPause && onPause && (
                 <button
                   onClick={() => onPause(item.id)}
-                  className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                   title="Pause"
                 >
-                  <Pause className="h-4 w-4" />
+                  <Pause className="h-3.5 w-3.5" />
+                  Pause
                 </button>
               )}
               {canResume && onResume && (
                 <button
                   onClick={() => onResume(item.id)}
-                  className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                   title="Resume"
                 >
-                  <Play className="h-4 w-4" />
+                  <Play className="h-3.5 w-3.5" />
+                  Resume
                 </button>
               )}
               {canForceStart && onForceStart && (
                 <button
                   onClick={() => onForceStart(item.id)}
-                  className="rounded p-1.5 text-muted-foreground hover:bg-warning/20 hover:text-warning transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors border-warning/40 text-warning hover:bg-warning/20"
                   title="Force start — bypass queue limits"
                 >
-                  <Zap className="h-4 w-4" />
+                  <Zap className="h-3.5 w-3.5" />
+                  Force start
                 </button>
               )}
               {onDelete && (
                 <button
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="rounded p-1.5 text-muted-foreground hover:bg-danger/20 hover:text-danger transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors border-danger/40 text-danger hover:bg-danger/20"
                   title="Delete"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Delete
                 </button>
               )}
             </>
