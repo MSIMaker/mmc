@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Shield, ShieldAlert, ShieldCheck, Download, ArrowDownAZ, ArrowUp, ArrowDown, Percent, Loader2, XCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { DownloadQueue } from '@/components/downloads/DownloadQueue';
+import { FailedHistory } from '@/components/downloads/FailedHistory';
 import { POLLING, STALE_TIME } from '@/lib/utils/polling';
 import { cn } from '@/lib/utils';
 import { fetchApi } from '@/lib/utils/fetchApi';
@@ -29,6 +30,18 @@ export default function DownloadsPage() {
   const [showCancelAll, setShowCancelAll] = useState(false);
   const [cancelAllFiles, setCancelAllFiles] = useState(true);
   const { isAdmin } = useAuth();
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t === 'failed' || t === 'completed' || t === 'active') setActiveTab(t);
+  }, []);
+
+  const { data: failedData } = useQuery<{ items: unknown[] }>({
+    queryKey: ['failed-downloads'],
+    queryFn: () => fetchApi<{ items: unknown[] }>('/api/downloads/failed'),
+    refetchInterval: 30000,
+  });
+  const failedHistoryCount = failedData?.items?.length ?? 0;
 
   const { data: downloadsData, isLoading } = useQuery<DownloadsResponse>({
     queryKey: ['downloads'],
@@ -116,7 +129,7 @@ export default function DownloadsPage() {
   const tabs: { key: TabKey; label: string; count: number }[] = [
     { key: 'active', label: 'Active', count: downloads.filter(d => ['downloading', 'paused', 'queued', 'extracting'].includes(d.status)).length },
     { key: 'completed', label: 'Completed', count: downloads.filter(d => ['completed', 'seeding'].includes(d.status)).length },
-    { key: 'failed', label: 'Failed', count: downloads.filter(d => d.status === 'failed' || d.status === 'warning').length },
+    { key: 'failed', label: 'Failed', count: downloads.filter(d => d.status === 'failed' || d.status === 'warning').length + failedHistoryCount },
   ];
 
   return (
@@ -290,6 +303,7 @@ export default function DownloadsPage() {
         onBlocklist={isAdmin ? (item) => blocklistMutation.mutate({ item, searchAfter: false }) : undefined}
         onBlocklistAndSearch={isAdmin ? (item) => blocklistMutation.mutate({ item, searchAfter: true }) : undefined}
       />
+      {activeTab === 'failed' && <FailedHistory isAdmin={isAdmin} />}
     </div>
   );
 }

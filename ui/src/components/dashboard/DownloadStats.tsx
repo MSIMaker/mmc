@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import {
   BarChart3, CheckCircle2, XCircle, Tv, Film, Calendar, AlertTriangle,
 } from 'lucide-react';
@@ -66,10 +67,10 @@ export function DownloadStats() {
               <p className="text-2xl font-bold">{data.stats.importedWeek}</p>
               <p className="text-xs text-muted-foreground">This Week</p>
             </div>
-            <div className={`rounded-md p-3 text-center ${data.stats.failed > 0 ? 'bg-red-500/10' : 'bg-muted/50'}`}>
+            <Link href="/downloads?tab=failed" title="See what failed" className={`rounded-md p-3 text-center transition-colors hover:ring-1 hover:ring-red-500/40 ${data.stats.failed > 0 ? 'bg-red-500/10' : 'bg-muted/50'}`}>
               <p className={`text-2xl font-bold ${data.stats.failed > 0 ? 'text-red-500' : ''}`}>{data.stats.failed}</p>
               <p className="text-xs text-muted-foreground">Failed</p>
-            </div>
+            </Link>
           </div>
         ) : null}
 

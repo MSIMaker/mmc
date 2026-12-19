@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getHistory as getSonarrHistory } from '@/lib/api/sonarr';
 import { getHistory as getRadarrHistory } from '@/lib/api/radarr';
 import { sanitizeError } from '@/lib/security';
+import { readDismissed, getFailedItems } from '@/lib/failed-downloads';
 
 interface HistoryItem {
   id: number;
@@ -16,6 +17,7 @@ interface HistoryItem {
 export async function GET() {
   const items: HistoryItem[] = [];
   const stats = { importedToday: 0, importedWeek: 0, failed: 0 };
+  const dismissed = new Set(readDismissed());
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -43,6 +45,7 @@ export async function GET() {
         if (date >= todayStart) stats.importedToday++;
         if (date >= weekStart) stats.importedWeek++;
       } else if (eventType === 'downloadFailed') {
+        if (dismissed.has(`s-${r.id}`)) continue;
         items.push({
           id: r.id as number,
           type: 'episode',
@@ -81,6 +84,7 @@ export async function GET() {
         if (date >= todayStart) stats.importedToday++;
         if (date >= weekStart) stats.importedWeek++;
       } else if (eventType === 'downloadFailed') {
+        if (dismissed.has(`r-${r.id}`)) continue;
         items.push({
           id: (r.id as number) + 100000,
           type: 'movie',
@@ -96,6 +100,8 @@ export async function GET() {
   } catch {
     // Radarr may not be available
   }
+
+  try { stats.failed = (await getFailedItems()).length; } catch { /* keep count */ }
 
   // Sort by date descending and take latest 10
   items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
