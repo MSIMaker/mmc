@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Shield, ShieldAlert, ShieldCheck, Download, ArrowDownAZ, ArrowUp, ArrowDown, Percent, Loader2 } from 'lucide-react';
+import { Shield, ShieldAlert, ShieldCheck, Download, ArrowDownAZ, ArrowUp, ArrowDown, Percent, Loader2, XCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { DownloadQueue } from '@/components/downloads/DownloadQueue';
 import { POLLING, STALE_TIME } from '@/lib/utils/polling';
@@ -26,6 +26,8 @@ export default function DownloadsPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabKey>('active');
   const [sortMode, setSortMode] = useState<SortMode>('default');
+  const [showCancelAll, setShowCancelAll] = useState(false);
+  const [cancelAllFiles, setCancelAllFiles] = useState(true);
   const { isAdmin } = useAuth();
 
   const { data: downloadsData, isLoading } = useQuery<DownloadsResponse>({
@@ -68,6 +70,29 @@ export default function DownloadsPage() {
       toast.success(deleteFiles ? 'Download and files removed' : 'Download removed');
     },
     onError: () => toast.error('Failed to remove download'),
+  });
+
+  const ACTIVE_STATUSES = ['downloading', 'paused', 'queued', 'extracting'];
+
+  const cancelAllMutation = useMutation({
+    mutationFn: async ({ ids, deleteFiles }: { ids: string[]; deleteFiles: boolean }) => {
+      let failed = 0;
+      for (const id of ids) {
+        try {
+          await fetchApi(`/api/downloads/${id}?deleteFiles=${deleteFiles}`, { method: 'DELETE' });
+        } catch {
+          failed += 1;
+        }
+      }
+      return { total: ids.length, failed };
+    },
+    onSuccess: ({ total, failed }) => {
+      queryClient.invalidateQueries({ queryKey: ['downloads'] });
+      setShowCancelAll(false);
+      if (failed === 0) toast.success(`Cancelled ${total} download${total === 1 ? '' : 's'}`);
+      else toast.error(`Cancelled ${total - failed} of ${total}; ${failed} failed`);
+    },
+    onError: () => toast.error('Failed to cancel downloads'),
   });
 
   const blocklistMutation = useMutation({
@@ -200,6 +225,58 @@ export default function DownloadsPage() {
           )}
         </button>
       </div>
+
+      {isAdmin && activeTab === 'active' && tabs[0].count > 0 && (
+        <div className="rounded-lg border border-border bg-card p-3">
+          {!showCancelAll ? (
+            <button
+              onClick={() => setShowCancelAll(true)}
+              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-danger"
+            >
+              <XCircle className="h-4 w-4" />
+              Cancel all active downloads ({tabs[0].count})
+            </button>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-sm font-medium">
+                  Cancel all {tabs[0].count} active downloads?
+                </p>
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={cancelAllFiles}
+                    onChange={(e) => setCancelAllFiles(e.target.checked)}
+                    className="rounded border-border"
+                  />
+                  Also delete the partly downloaded files
+                </label>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowCancelAll(false)}
+                  disabled={cancelAllMutation.isPending}
+                  className="rounded-md border border-border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
+                >
+                  Keep downloading
+                </button>
+                <button
+                  onClick={() =>
+                    cancelAllMutation.mutate({
+                      ids: downloads.filter((d) => ACTIVE_STATUSES.includes(d.status)).map((d) => d.id),
+                      deleteFiles: cancelAllFiles,
+                    })
+                  }
+                  disabled={cancelAllMutation.isPending}
+                  className="rounded-md bg-danger px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-danger/80 disabled:opacity-60"
+                >
+                  {cancelAllMutation.isPending ? 'Cancelling…' : 'Cancel all'}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <DownloadQueue
         items={downloads}

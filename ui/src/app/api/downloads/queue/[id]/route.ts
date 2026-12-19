@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { deleteQueueItem as deleteSonarrQueueItem, runCommand as sonarrCommand } from '@/lib/api/sonarr';
 import { deleteQueueItem as deleteRadarrQueueItem, runCommand as radarrCommand } from '@/lib/api/radarr';
 import { sanitizeError } from '@/lib/security';
+import { requireAdmin } from '@/lib/auth';
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   const { id } = await params;
   const queueId = parseInt(id, 10);
 
