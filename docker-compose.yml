@@ -37,6 +37,13 @@ services:
       - WIREGUARD_PRESHARED_KEY=${WIREGUARD_PRESHARED_KEY}
       - WIREGUARD_MTU=${WIREGUARD_MTU:-1420}
       - SERVER_COUNTRIES=${SERVER_COUNTRIES}
+      # Local addition (PIA over OpenVPN): not in upstream mmc.
+      - OPENVPN_USER=${OPENVPN_USER:-}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:-}
+      - SERVER_REGIONS=${SERVER_REGIONS:-}
+      - OPENVPN_PROTOCOL=${OPENVPN_PROTOCOL:-udp}
+      # Local addition: HTTP proxy so Prowlarr egresses via the same VPN IP as FlareSolverr (Cloudflare cookies are IP-bound).
+      - HTTPPROXY=on
       - VPN_PORT_FORWARDING=${VPN_PORT_FORWARDING}
       - FIREWALL_VPN_INPUT_PORTS=${FIREWALL_VPN_INPUT_PORTS}
       - FIREWALL_OUTBOUND_SUBNETS=${DOCKER_SUBNET},${LOCAL_SUBNET}
