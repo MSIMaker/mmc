@@ -315,7 +315,7 @@ export default function TvPage() {
                     qualityProfileId: 1,
                     monitored: true,
                     seasonFolder: true,
-                    rootFolderPath: '/data/media/tv',
+                    rootFolderPath: '/data/TV Shows',
                     addOptions: { searchForMissingEpisodes: true },
                   } as unknown as Partial<SonarrSeries>);
                 }}

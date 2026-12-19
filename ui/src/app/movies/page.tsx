@@ -287,7 +287,7 @@ export default function MoviesPage() {
                   qualityProfileId: 1,
                   monitored: true,
                   minimumAvailability: 'released',
-                  rootFolderPath: '/data/media/movies',
+                  rootFolderPath: '/data/Movies',
                   addOptions: { searchForMovie: true },
                 } as unknown as Partial<RadarrMovie>)}
               >
