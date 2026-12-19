@@ -20,7 +20,8 @@ const statusMap: Record<number, { label: string; variant: 'default' | 'success' 
   1: { label: 'Pending', variant: 'warning' },
   2: { label: 'Approved', variant: 'success' },
   3: { label: 'Declined', variant: 'danger' },
-  4: { label: 'Available', variant: 'success' },
+  4: { label: 'Failed', variant: 'danger' },
+  5: { label: 'Available', variant: 'success' },
 };
 
 interface RequestData {
