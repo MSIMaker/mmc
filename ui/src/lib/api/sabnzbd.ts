@@ -54,6 +54,7 @@ export interface SabnzbdSlot {
 export interface SabnzbdQueue {
   slots: SabnzbdSlot[];
   speed: string;
+  kbpersec?: string; // current total speed in KB/s
   sizeleft: string;
   noofslots: number;
   status: string;
