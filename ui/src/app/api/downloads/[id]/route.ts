@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sanitizeError } from '@/lib/security';
+import { requireAdmin } from '@/lib/auth';
 import { deleteTorrent, pauseTorrent, resumeTorrent, forceStartTorrent } from '@/lib/api/qbittorrent';
 import { deleteItem as deleteUsenet, pauseItem as pauseUsenet, resumeItem as resumeUsenet } from '@/lib/api/sabnzbd';
 
@@ -9,6 +10,9 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const { action } = (await request.json()) as { action: Action };
     const { id } = await params;
@@ -48,6 +52,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const deleteFiles = request.nextUrl.searchParams.get('deleteFiles') === 'true';
@@ -57,7 +64,7 @@ export async function DELETE(
       await deleteTorrent(hash, deleteFiles);
     } else if (id.startsWith('usenet-')) {
       const nzoId = id.replace('usenet-', '');
-      await deleteUsenet(nzoId);
+      await deleteUsenet(nzoId, deleteFiles);
     } else {
       return NextResponse.json(
         { error: 'Unknown download source', service: 'downloads', statusCode: 400 },

@@ -88,8 +88,13 @@ export async function resumeItem(nzoId: string): Promise<void> {
   await sabnzbdFetch({ mode: 'queue', name: 'resume', value: nzoId });
 }
 
-export async function deleteItem(nzoId: string): Promise<void> {
-  await sabnzbdFetch({ mode: 'queue', name: 'delete', value: nzoId });
+export async function deleteItem(nzoId: string, deleteFiles = false): Promise<void> {
+  await sabnzbdFetch({
+    mode: 'queue',
+    name: 'delete',
+    value: nzoId,
+    ...(deleteFiles ? { del_files: '1' } : {}),
+  });
 }
 
 export async function getVersion(): Promise<string> {
