@@ -86,7 +86,19 @@ export async function GET() {
     }
 
     if (sabnzbdResult.status === 'fulfilled') {
+      // SABnzbd reports one overall speed, so give it to the first slot that is downloading
+      const sabSpeed = (parseFloat(sabnzbdResult.value.kbpersec ?? '0') || 0) * 1024;
+      let speedAssigned = false;
+      const timeleftToSeconds = (t?: string): number | null => {
+        if (!t) return null;
+        const parts = t.split(':').map(Number);
+        if (parts.some((n) => Number.isNaN(n))) return null;
+        return parts.reduce((acc, n) => acc * 60 + n, 0);
+      };
       for (const s of sabnzbdResult.value.slots) {
+        const isDownloading = s.status === 'Downloading';
+        const slotSpeed = isDownloading && !speedAssigned ? sabSpeed : 0;
+        if (isDownloading && !speedAssigned) speedAssigned = true;
         const totalMb = parseFloat(s.mb);
         const leftMb = parseFloat(s.mbleft);
         items.push({
@@ -98,8 +110,8 @@ export async function GET() {
           progress: totalMb > 0 ? (totalMb - leftMb) / totalMb : 0,
           sizeBytes: totalMb * 1024 * 1024,
           downloadedBytes: (totalMb - leftMb) * 1024 * 1024,
-          speedBytesPerSecond: 0,
-          etaSeconds: null,
+          speedBytesPerSecond: slotSpeed,
+          etaSeconds: isDownloading ? timeleftToSeconds(s.timeleft) : null,
           addedAt: new Date().toISOString(),
           completedAt: null,
           seeds: null,

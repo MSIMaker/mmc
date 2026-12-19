@@ -31,4 +31,8 @@ EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=3 \
   CMD curl -fsS http://localhost:3000/api/health/live || exit 1
 
+# Next standalone binds to $HOSTNAME, which Docker sets to the container id/IP, so the
+# healthcheck to localhost was refused. Bind all interfaces.
+ENV HOSTNAME=0.0.0.0
+
 CMD ["node", "server.js"]
